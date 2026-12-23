@@ -1,0 +1,3 @@
+Bilder selbst gebaut und gerechnet: Klassiker-Spiele/mahjong-bau (zeichen.py, steine.py, packen.py).
+Schriftzeichen und Ziffern auf den Steinen nach Noto Sans CJK und Noto Sans, SIL Open Font License 1.1 (OFL-1.1.txt).
+Klaenge mj_*.ogg: mahjong-bau/klang.py.
