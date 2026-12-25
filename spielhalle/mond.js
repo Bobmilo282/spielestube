@@ -60,13 +60,16 @@ export class Spiel {
     this.vx = this.vy = 0;
   }
   // ---- Bild
+  // Tiefe Plaetze: Tafel ueber dem Platz, sonst verdeckt sie die Anzeigeleiste.
+  // Dunkle Tafel mit farbigem Rand: auf hellem Mondboden war die Schrift allein kaum zu lesen
+  tafel(g, a, s, x, y, gr, f) { const b = gr * 1.55, h = gr * 1.12; g.lineJoin = 'round'; g.lineWidth = 5; g.strokeStyle = f; g.fillStyle = '#0b0d14'; g.beginPath(); g.rect(x - b / 2, y - h / 2, b, h); g.stroke(); g.fill(); a.text(s, x, y + gr * .03, gr, f, 'center', false); }
   male(g, dt, vor) {
     const a = this.a, z = this.zoom, m = F * z, X = x => (x - this.cx) * m + B / 2, Y = y => (y - this.cy) * m + H / 2, bild = a.bilder; g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(bild.mondhimmel, (1200 - B) / 2, 0, B, H, 0, 0, B, H);
     // Das Land laeuft rund: was am einen Rand liegt, ist hinter dem anderen noch einmal zu sehen (Bild -120..1120)
     const V = [0]; if (this.cx - B / 2 / m < 60) V.push(-1000); if (this.cx + B / 2 / m > 940) V.push(1000); const e = 118; g.drawImage(bild.erdkugel, B / 2 + 175 - (this.cx - 500) * .03, 128 - (this.cy - 375) * .05, e, e);
     const fz = (1 + (z - 1) * .28) * .9 * B / 960, fw = 1200 * fz; g.drawImage(this.fern, B / 2 - fw / 2 - (this.cx - 500) * .13, 398 - (this.cy - 375) * .5 - 356 * fz, fw, 720 * fz);
     const L = bild[Spiel.bilder[5 + this.nr]]; g.drawImage(L, X(-120), Y(this.L.oben), 1240 * m, (750 - this.L.oben) * m);
-    for (const v of V) for (const p of this.L.plaetze) { const x = X((p[0] + p[1]) / 2 + v), y = Y(p[2]), pu = .55 + .45 * Math.sin((this.zeit ?? 0) * 4 + p[3]); g.globalCompositeOperation = 'lighter'; g.globalAlpha = .25 + .35 * pu; g.fillStyle = FARBE[p[3]]; for (const q of [p[0], p[1]]) { g.beginPath(); g.arc(X(q + v) + (q === p[0] ? 2 : -2) * m, Y(p[2] - 7), 5 * z, 0, 7); g.fill(); } g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; if (!vor) a.text('×' + p[3], x, y + 34 * z ** .5 + 8, 30 + 6 * z, FARBE[p[3]]); }
+    for (const v of V) for (const p of this.L.plaetze) { const x = X((p[0] + p[1]) / 2 + v), y = Y(p[2]), pu = .55 + .45 * Math.sin((this.zeit ?? 0) * 4 + p[3]); g.globalCompositeOperation = 'lighter'; g.globalAlpha = .25 + .35 * pu; g.fillStyle = FARBE[p[3]]; for (const q of [p[0], p[1]]) { g.beginPath(); g.arc(X(q + v) + (q === p[0] ? 2 : -2) * m, Y(p[2] - 7), 5 * z, 0, 7); g.fill(); } g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; if (!vor) { const gr = 32 + 6 * z, u = y + 34 * z ** .5 + 10, tief = u + gr * .6 > 618; if (tief) g.globalAlpha = klemm((Math.hypot(this.x - (p[0] + p[1]) / 2, this.y - p[2]) - 60) / 60, 0, 1); this.tafel(g, a, '×' + p[3], x, tief ? y - 34 * z ** .5 - 10 : u, gr, FARBE[p[3]]); g.globalAlpha = 1; } }
     for (const v of V) for (const q of this.teile) if (q.art === 'staub') { const u = q.t / q.l, r = q.r * (1 + u * 2.2) * m; g.globalAlpha = .28 * (1 - u); g.fillStyle = '#b9b3a6'; g.beginPath(); g.arc(X(q.x + v), Y(q.y), r, 0, 7); g.fill(); } g.globalAlpha = 1;
     if (this.zust !== 'zerschellt') {
       for (const v of V) { if (this.schub) this.flamme(g, x => X(x + v), Y, m); a.figur('faehre', Math.round((klemm(this.w, -90, 90) + 90) / 1.5), X(this.x + v), Y(this.y) - GR * m * (1.4 - .4 * (z - 1) - 1) * .3, GR * m * (1.4 - .4 * (z - 1))); }      // von weitem etwas groesser gezeichnet

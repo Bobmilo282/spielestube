@@ -48,7 +48,7 @@
   };
   window.stubeFenster = (was, j) => {
     if (rahmen) return;
-    const w = JSON.parse(j), flipper = was === 'flipper';
+    const w = JSON.parse(j), flipper = was === 'flipper', frei = flipper || was === 'dart' || was === 'highspeed'; // Dart und Flipper auch hochkant
     rahmen = document.createElement('iframe');
     rahmen.title = w.name || 'Sternenwacht';
     rahmen.allow = 'fullscreen; autoplay; accelerometer; gyroscope';
@@ -59,14 +59,14 @@
     const huelle = rahmen; huelle.remove = () => { decke.remove(); menue(true); Element.prototype.remove.call(huelle); };
     const decke = document.createElement('div'); decke.style.cssText = 'position:fixed;inset:0;z-index:98;background:#05060c'; document.body.append(decke);
     history.pushState({ spiel: 1 }, '');
-    vorher = wunsch; drehe(flipper ? 'any' : 'landscape');
+    vorher = wunsch; drehe(frei ? 'any' : 'landscape');
     // Die Spiele messen den Bildschirm nur beim Laden: warten, bis er fertig gedreht ist
     const r = rahmen; let mass = '', ruhig = 0;
     const warten = () => {
       if (rahmen !== r) return;
       const m = innerWidth + 'x' + innerHeight; ruhig = m === mass ? ruhig + 1 : 0; mass = m;
-      if (ruhig < (HANDY ? 6 : 1) || (HANDY && echt && !flipper && innerHeight > innerWidth)) return setTimeout(warten, 100);
-      r.src = flipper ? 'sternenwacht/index.html' : 'spielhalle/' + w.seite;
+      if (ruhig < (HANDY ? 6 : 1) || (HANDY && echt && !frei && innerHeight > innerWidth)) return setTimeout(warten, 100);
+      r.src = flipper ? 'sternenwacht/index.html' : was === 'dart' ? 'spielhalle/dart/index.html' : was === 'highspeed' ? 'highspeed/index.html' : 'spielhalle/' + w.seite;
       document.body.append(r); menue(false);
     };
     warten();
