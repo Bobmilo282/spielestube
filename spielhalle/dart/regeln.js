@@ -78,11 +78,13 @@ export class X01 extends Spiel {
   constructor(n, w) {
     super(n, w); this.start = w.start ?? 501; this.aus = w.aus ?? (w.doppel ?? true ? 'doppel' : 'einfach'); this.doppel = this.aus !== 'einfach'; this.doppelAn = !!w.doppelAn;
     this.ziel_legs = w.legs ?? 1; this.ziel_sets = w.sets ?? 1; this.vorsprung = !!w.vorsprung && n > 1;
-    this.legs = Array(n).fill(0); this.sets = Array(n).fill(0); this.legsGesamt = Array(n).fill(0); this.satzAnfang = (w.anfang ?? 0) % n; this.legsImSatz = 0; this.satzVorbei = false; this.neuesLeg();
+    // Vorsprung: eigener Startwert und geschenkte Legs (je Set) pro Person
+    this.starts = Array.from({ length: n }, (_, i) => w.starts?.[i] ?? this.start); this.vorab = Array.from({ length: n }, (_, i) => Math.min(w.vorab?.[i] ?? 0, this.ziel_legs - 1));
+    this.legs = [...this.vorab]; this.sets = Array(n).fill(0); this.legsGesamt = Array(n).fill(0); this.satzAnfang = (w.anfang ?? 0) % n; this.legsImSatz = 0; this.satzVorbei = false; this.neuesLeg();
   }
   neuesLeg() {
-    if (this.satzVorbei) { this.satzVorbei = false; this.legs.fill(0); this.legsImSatz = 0; this.satzAnfang = (this.satzAnfang + 1) % this.n; }
-    this.anfang = (this.satzAnfang + this.legsImSatz) % this.n; this.rest = Array(this.n).fill(this.start); this.drin = Array(this.n).fill(!this.doppelAn); this.warDrin = !this.doppelAn; this.dran = this.anfang; this.vorher = this.start; this.pfeile = []; this.gezaehlt = 0;
+    if (this.satzVorbei) { this.satzVorbei = false; this.legs = [...this.vorab]; this.legsImSatz = 0; this.satzAnfang = (this.satzAnfang + 1) % this.n; }
+    this.anfang = (this.satzAnfang + this.legsImSatz) % this.n; this.rest = [...this.starts]; this.imLeg = Array(this.n).fill(0); this.drin = Array(this.n).fill(!this.doppelAn); this.warDrin = !this.doppelAn; this.dran = this.anfang; this.vorher = this.rest[this.dran]; this.pfeile = []; this.gezaehlt = 0;
   }
   get summe() { return this.pfeile.length ? this.gezaehlt : 0; }
   /** letzter möglicher Set (oder ein Spiel nur mit Legs)? */
@@ -95,7 +97,7 @@ export class X01 extends Spiel {
   /** gewinnt s mit diesem Leg das ganze Spiel? */
   legIstSieg(s = this.dran) { return this.legReicht(s) && this.sets[s] + 1 >= this.ziel_sets; }
   zaehle(t, s) {
-    if (this.pfeile.length === 1) this.gezaehlt = 0;
+    if (this.pfeile.length === 1) this.gezaehlt = 0; this.imLeg[s]++;
     if (!this.drin[s]) { if (t.m !== 2) return {}; this.drin[s] = true; }
     const r = this.rest[s] - t.p, gut = this.aus === 'einfach' || t.m === 2 || (this.aus === 'master' && t.m === 3);
     if (r < 0 || (r === 0 && !gut) || (r === 1 && this.doppel)) { this.rest[s] = this.vorher; this.drin[s] = this.warDrin; return { ueber: true, text: 'Überworfen' }; }

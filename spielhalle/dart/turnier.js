@@ -1,7 +1,8 @@
 // Turniere und Ligen ohne Bild. t = { id, name, art: 'ko' | 'gruppen' | 'liga', leute: [{ l, n }], formate, vor: Vorrunde/Spieltage, ko: Runden, sieger, offen }
 // Begegnung: { a, b: Plätze in leute (null = noch offen, -1 = Freilos), g: Gruppe, tag, erg: { s: 0 | 1, sets, legs, frei } }
-import { X01, treffer, computerwurf } from './regeln.js';
-export const NAMEN = ['Hannes Hammer', 'Doppel-Dieter', 'Berta Bull', 'Triple-Trude', 'Klaus Kante', 'Pfeil-Paula', 'Willi Wurf', 'Gerda Gerade', 'Bernd Board', 'Lotte Leg', 'Finn Finish', 'Rita Ring', 'Otto Oche', 'Susi Segment', 'Karl Kreide', 'Moni Matchdart', 'Rudi Risiko', 'Ella Einwurf', 'Hugo Heber', 'Fritzi Flight', 'Bodo Barrel', 'Dora Draht', 'Kalle Kneipe', 'Uschi Uhr', 'Heinz Hundert', 'Vera Volltreffer', 'Sigi Sisal', 'Anni Anwurf', 'Max Madhouse', 'Greta Grip', 'Schorsch Schaft', 'Jule Jubel'];
+import { X01, treffer } from './regeln.js';
+import { computer, LEUTE } from './gegner.js';
+export const NAMEN = LEUTE.map(c => c.n);
 const misch = (A, z) => { A = [...A]; for (let i = A.length - 1; i > 0; i--) { const j = Math.floor(z() * (i + 1)); [A[i], A[j]] = [A[j], A[i]]; } return A; };
 /** Setzliste: 1 gegen den Letzten, 1 und 2 treffen sich erst im Finale */
 export function setzung(n) { let P = [0]; while (P.length < n) { const m = P.length * 2; P = P.flatMap(p => [p, m - 1 - p]); } return P; }
@@ -52,5 +53,5 @@ export function trage(t, wo, erg) {
 }
 export const spieloptionen = f => ({ start: f.start, sets: f.sets, legs: f.legs, aus: ['doppel', 'einfach', 'master'][f.aus], doppelAn: f.an, vorsprung: f.vor });
 export const ergebnis = s => ({ s: s.sieger, sets: [...s.sets], legs: [...s.legsGesamt] });
-/** Computer gegen Computer sofort ausrechnen */
-export function rechne(f, a, b) { const s = new X01(2, { ...spieloptionen(f), anfang: Math.random() < .5 ? 0 : 1 }), S = [a, b]; for (let i = 0; s.sieger === null && i < 400000; i++) { const e = s.wurf(treffer(...computerwurf(s, S[s.dran]))); if (e.ende && !e.sieg) s.weiter(); } if (s.sieger === null) s.sieger = 0; return ergebnis(s); }
+/** Computer gegen Computer sofort ausrechnen. a, b: Stufe oder fertiger Gegner */
+export function rechne(f, a, b) { const s = new X01(2, { ...spieloptionen(f), anfang: Math.random() < .5 ? 0 : 1 }), S = [a, b]; for (let i = 0; s.sieger === null && i < 400000; i++) { const e = s.wurf(treffer(...computer(s, S[s.dran]))); if (e.ende && !e.sieg) s.weiter(); } if (s.sieger === null) s.sieger = 0; return ergebnis(s); }
